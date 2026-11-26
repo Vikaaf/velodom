@@ -1,10 +1,10 @@
 // Страница товара: галерея, выбор размера и цвета, количество, характеристики,
-// доставка, отзывы и похожие велосипеды. Данные — из GET /api/bikes/:id.
+// доставка и похожие велосипеды. Данные — из GET /api/bikes/:id.
 
 import { getBike, getBikes } from '../api.js';
 import { bikeCard, TYPE_NAMES } from '../components/bikeCard.js';
 import { addToCart } from '../cart.js';
-import { formatPrice, escapeHtml, plural } from '../utils.js';
+import { formatPrice, escapeHtml } from '../utils.js';
 
 const TYPE_PLURAL = {
   city: 'Городские велосипеды',
@@ -20,12 +20,6 @@ const DELIVERY = [
   ['По России', 'Транспортной компанией от 1 490 ₽. Усиленная упаковка и страхование уже включены.'],
   ['Оплата', 'Картой онлайн, СБП или при получении. Рассрочка без переплаты на 6 месяцев.'],
 ];
-
-// 4.6 → «★★★★★», 3.4 → «★★★☆☆»
-function stars(rating) {
-  const full = Math.round(rating);
-  return '★'.repeat(full) + '☆'.repeat(5 - full);
-}
 
 function sectionHead(title, text) {
   return `
@@ -92,11 +86,6 @@ function buyHtml(bike, state) {
       </div>
       <h1 class="buy__title">${escapeHtml(bike.name)}</h1>
       <div class="buy__row">
-        <a class="buy__rating" href="#reviews" data-scroll="reviews">
-          <span class="stars">${stars(bike.rating)}</span>
-          <b>${bike.rating}</b>
-          <span class="buy__muted">${bike.reviews_count} ${plural(bike.reviews_count, ['отзыв', 'отзыва', 'отзывов'])}</span>
-        </a>
         <span class="buy__stock ${inStock ? '' : 'buy__stock--out'}">● ${inStock ? 'В наличии' : 'Нет в наличии'}</span>
       </div>
       <p class="buy__description">${escapeHtml(bike.description)}</p>
@@ -178,31 +167,6 @@ function specsHtml(specs) {
   `).join('');
 }
 
-function reviewsHtml(bike) {
-  const cards = bike.reviews.map(review => `
-    <article class="review">
-      <div class="review__head">
-        <b>${escapeHtml(review.author)}</b>
-        <span class="stars">${stars(review.rating)}</span>
-      </div>
-      <p class="buy__muted">Размер ${escapeHtml(review.frame_size)} · ${escapeHtml(review.usage_period)}</p>
-      <p>${escapeHtml(review.text)}</p>
-      <p class="buy__muted">Полезный отзыв · Да ${review.helpful_count}</p>
-    </article>
-  `).join('');
-
-  return `
-    <div class="reviews">
-      <div class="reviews__summary">
-        <span class="reviews__score">${bike.rating}</span>
-        <span class="stars">${stars(bike.rating)}</span>
-        <p class="buy__muted">На основе ${bike.reviews_count} ${plural(bike.reviews_count, ['отзыва', 'отзывов', 'отзывов'])}</p>
-      </div>
-      ${cards || '<p class="buy__muted">Отзывов пока нет. Станьте первым!</p>'}
-    </div>
-  `;
-}
-
 // ===== Страница =====
 
 export async function bikePage(app, id) {
@@ -242,7 +206,6 @@ export async function bikePage(app, id) {
           <a href="#description" data-scroll="description">Описание</a>
           <a href="#specs" data-scroll="specs">Характеристики</a>
           <a href="#delivery" data-scroll="delivery">Доставка</a>
-          <a href="#reviews" data-scroll="reviews">Отзывы</a>
         </nav>
         <div class="product-main">
           ${galleryHtml(bike)}
@@ -284,13 +247,6 @@ export async function bikePage(app, id) {
             </div>
           `).join('')}
         </div>
-      </div>
-    </section>
-
-    <section class="product-section" id="reviews">
-      <div class="container">
-        ${sectionHead('Отзывы покупателей', `${bike.rating} из 5 · ${bike.reviews_count} ${plural(bike.reviews_count, ['отзыв', 'отзыва', 'отзывов'])}`)}
-        ${reviewsHtml(bike)}
       </div>
     </section>
 

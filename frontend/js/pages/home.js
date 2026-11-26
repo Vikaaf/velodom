@@ -16,7 +16,7 @@ export async function homePage(app) {
               <span class="hero__hint">Бесплатно · без регистрации</span>
             </div>
           </div>
-          <img class="hero__photo" src="/images/hero.jpg" alt="Велосипедистка на лесной дороге">
+          <img class="hero__photo" src="images/hero.jpg" alt="Велосипедистка на лесной дороге">
         </div>
       </div>
     </section>
@@ -45,7 +45,7 @@ export async function homePage(app) {
       <div class="container" id="quiz-root"></div>
     </section>
 
-    <section class="popular">
+    <section class="popular" id="popular">
       <div class="container">
         <div class="section-head">
           <h2 class="section-title">Популярные велосипеды</h2>

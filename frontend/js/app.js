@@ -3,10 +3,14 @@
 // #/catalog     → каталог
 // #/catalog?type=city&sort=price_asc → каталог с фильтрами
 // #/bike/5      → карточка велосипеда с id 5
+// #/cart        → корзина
+// #/checkout    → оформление заказа
 
 import { homePage } from './pages/home.js';
 import { catalogPage } from './pages/catalog.js';
 import { bikePage } from './pages/bike.js';
+import { cartPage } from './pages/cart.js';
+import { checkoutPage } from './pages/checkout.js';
 import { initQuiz } from './components/quiz.js';
 import { addToCart, updateCartCount } from './cart.js';
 
@@ -37,7 +41,8 @@ const routes = [
     },
   },
   { path: /^\/bike\/(\d+)$/, page: id => bikePage(app, id) },
-  { path: /^\/cart$/, page: stub('Корзина', 'Корзину сделаем на следующем этапе.') },
+  { path: /^\/cart$/, page: () => cartPage(app) },
+  { path: /^\/checkout$/, page: () => checkoutPage(app) },
 ];
 
 function router() {
@@ -58,7 +63,10 @@ function router() {
     link.classList.toggle('nav__link--active', link.getAttribute('href') === '#' + path);
   });
 
-  window.scrollTo(0, 0);
+  // адрес вида '#/?to=popular' прокручивает к блоку с этим id, обычные переходы — наверх
+  const target = query.get('to') && document.getElementById(query.get('to'));
+  if (target) target.scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 
 // кнопки «Добавить в корзину» есть на разных страницах, поэтому слушаем клики на всём документе

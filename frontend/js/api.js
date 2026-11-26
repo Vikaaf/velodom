@@ -4,7 +4,11 @@
 async function request(url, options) {
   const response = await fetch(url, options);
   if (!response.ok) {
-    throw new Error(`Ошибка сервера: ${response.status}`);
+    // сервер присылает причину в поле error: { "error": "Укажите имя" }
+    const body = await response.json().catch(() => ({}));
+    const error = new Error(body.error || `Ошибка сервера: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 }
@@ -29,5 +33,19 @@ export function matchBikes(answers) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(answers),
+  });
+}
+
+// проверка промокода: { code, percent }; если кода нет, сервер ответит 404
+export function getPromo(code) {
+  return request(`/api/promo/${encodeURIComponent(code)}`);
+}
+
+// оформление заказа: возвращает { id, total }
+export function createOrder(order) {
+  return request('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(order),
   });
 }

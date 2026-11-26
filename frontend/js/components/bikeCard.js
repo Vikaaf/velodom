@@ -37,7 +37,6 @@ export function bikeCard(bike, extra = '') {
       <div class="bike-card__info">
         <div class="bike-card__meta">
           <span class="bike-card__brand">${escapeHtml(bike.brand)}</span>
-          ${bike.rating ? `<span class="bike-card__rating">★ ${bike.rating}</span>` : ''}
         </div>
         <a class="bike-card__name" href="#/bike/${bike.id}">${escapeHtml(bike.name)}</a>
         <p class="bike-card__specs">${escapeHtml(specs)}</p>

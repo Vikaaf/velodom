@@ -41,10 +41,10 @@ router.post('/', (req, res) => {
   const candidates = db.prepare(`
     SELECT bikes.*, bike_sizes.frame_size AS recommended_size, bike_sizes.in_stock AS size_in_stock,
            (SELECT url FROM bike_images
-            WHERE bike_images.bike_id = bikes.id
-            ORDER BY sort_order LIMIT 1) AS image
+             WHERE bike_images.bike_id = bikes.id
+             ORDER BY sort_order LIMIT 1) AS image
     FROM bikes
-           JOIN bike_sizes ON bike_sizes.bike_id = bikes.id
+    JOIN bike_sizes ON bike_sizes.bike_id = bikes.id
     WHERE bikes.age_group IN (${agePlaceholders})
       AND bike_sizes.min_height <= ? AND bike_sizes.max_height >= ?
       AND (? = 'any' OR bikes.gender IN ('unisex', ?))

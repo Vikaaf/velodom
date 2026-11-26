@@ -88,7 +88,7 @@ router.get('/', (req, res) => {
 
   const bikes = db.prepare(`
     SELECT id, sku, name, brand, type, price, old_price, wheel_size, speeds,
-           rating, reviews_count, badge,
+           rating, badge,
            (SELECT url FROM bike_images
              WHERE bike_images.bike_id = bikes.id
              ORDER BY sort_order LIMIT 1) AS image,
@@ -131,7 +131,6 @@ router.get('/:id', (req, res) => {
   bike.colors = db.prepare('SELECT name, color_group, hex FROM bike_colors WHERE bike_id = ?').all(id);
   bike.images = db.prepare('SELECT url FROM bike_images WHERE bike_id = ? ORDER BY sort_order').all(id).map(row => row.url);
   bike.specs = db.prepare('SELECT group_name, name, value FROM bike_specs WHERE bike_id = ? ORDER BY sort_order').all(id);
-  bike.reviews = db.prepare('SELECT author, rating, frame_size, usage_period, text, helpful_count, created_at FROM reviews WHERE bike_id = ? ORDER BY helpful_count DESC').all(id);
 
   res.json(bike);
 });

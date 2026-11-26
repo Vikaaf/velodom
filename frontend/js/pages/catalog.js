@@ -23,7 +23,6 @@ const SORTS = {
   price_asc: 'Цена: по возрастанию',
   price_desc: 'Цена: по убыванию',
   new: 'По новизне',
-  rating: 'По рейтингу',
 };
 
 const GENDERS = { male: 'Мужской', female: 'Женский', unisex: 'Унисекс' };

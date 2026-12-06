@@ -4,7 +4,7 @@
 import { getBike, getBikes } from '../api.js';
 import { bikeCard, TYPE_NAMES } from '../components/bikeCard.js';
 import { addToCart } from '../cart.js';
-import { formatPrice, escapeHtml } from '../utils.js';
+import { formatPrice, escapeHtml, variantPrices } from '../utils.js';
 
 const TYPE_PLURAL = {
   city: 'Городские велосипеды',
@@ -76,7 +76,7 @@ function colorsHtml(bike, selected) {
 
 function buyHtml(bike, state) {
   const inStock = bike.sizes.some(size => size.in_stock);
-  const discount = bike.old_price > bike.price ? Math.round((1 - bike.price / bike.old_price) * 100) : 0;
+
 
   return `
     <div class="buy">
@@ -90,9 +90,9 @@ function buyHtml(bike, state) {
       </div>
       <p class="buy__description">${escapeHtml(bike.description)}</p>
 
-      <div class="buy__prices">
-        <span class="buy__price">${formatPrice(bike.price)}</span>
-        ${discount ? `<s>${formatPrice(bike.old_price)}</s><span class="buy__discount">−${discount}%</span>` : ''}
+      <div aria-live="polite">
+        <p class="buy__muted" data-price-size></p>
+        <div class="buy__prices"></div>
       </div>
 
       <div class="buy__group">
@@ -271,6 +271,15 @@ export async function bikePage(app, id) {
       app.querySelector('#color-name').textContent = `Цвет: ${state.color.name}`;
     }
     app.querySelector('#qty-value').textContent = state.qty;
+    const { price, old_price } = variantPrices(bike, state.size);
+    app.querySelector('[data-price-size]').textContent = state.size.frame_size
+      ? `Цена велосипеда с рамой ${state.size.frame_size}`
+      : 'Цена велосипеда';
+    const discount = old_price > price ? Math.round((1 - price / old_price) * 100) : 0;
+    app.querySelector('.buy__prices').innerHTML = `
+      <span class="buy__price">${formatPrice(price * state.qty)}</span>
+      ${discount ? `<s>${formatPrice(old_price * state.qty)}</s><span class="buy__discount">−${discount}%</span>` : ''}
+    `;
     // выбор поменялся — снова предлагаем добавить в корзину
     const buyButton = app.querySelector('[data-action="buy"]');
     if (!buyButton.disabled) buyButton.textContent = 'Добавить в корзину';

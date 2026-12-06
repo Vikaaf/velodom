@@ -22,7 +22,7 @@ const pink = { name: 'розовый', color_group: 'pink', hex: '#E58BB0' };
 const mint = { name: 'мятный', color_group: 'green', hex: '#8FD3B6' };
 const cream = { name: 'кремовый', color_group: 'white', hex: '#EFE6D2' };
 
-export const bikes = [
+const catalog = [
   {
     sku: 'ALP-2932-26', name: 'Alpine 29 3.2', brand: 'Alpine', type: 'mountain',
     description: 'Лёгкий горный найнер для быстрых городских маршрутов, лесных троп и первых серьёзных трейлов. Воздушная вилка, 24 скорости и уверенные гидравлические тормоза.',
@@ -301,3 +301,17 @@ export const bikes = [
     ],
   },
 ];
+
+export const bikes = catalog.map(bike => {
+  const step = bike.price < 25000 ? 400 : bike.price < 40000 ? 700 : bike.price < 70000 ? 1000 : 1500;
+  return {
+    ...bike,
+    sizes: bike.sizes.map((size, index) => {
+      const adjustment = index * step;
+      return {
+        ...size,
+        price: adjustment,
+      };
+    }),
+  };
+});

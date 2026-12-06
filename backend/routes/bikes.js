@@ -127,7 +127,7 @@ router.get('/:id', (req, res) => {
     return res.status(404).json({ error: 'Велосипед не найден' });
   }
 
-  bike.sizes = db.prepare('SELECT frame_size, min_height, max_height, in_stock FROM bike_sizes WHERE bike_id = ?').all(id);
+  bike.sizes = db.prepare('SELECT frame_size, min_height, max_height, in_stock, price, old_price FROM bike_sizes WHERE bike_id = ?').all(id);
   bike.colors = db.prepare('SELECT name, color_group, hex FROM bike_colors WHERE bike_id = ?').all(id);
   bike.images = db.prepare('SELECT url FROM bike_images WHERE bike_id = ? ORDER BY sort_order').all(id).map(row => row.url);
   bike.specs = db.prepare('SELECT group_name, name, value FROM bike_specs WHERE bike_id = ? ORDER BY sort_order').all(id);

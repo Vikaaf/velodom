@@ -324,10 +324,15 @@ main {
   transform: scale(1.04);
 }
 
-.bike-card__badge {
+.bike-card__badges {
   position: absolute;
   top: 10px;
   left: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.bike-card__badge {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--accent);

@@ -1,0 +1,99 @@
+.admin-header { display: flex; align-items: center; gap: 16px; min-height: 76px; }
+.admin-header .logo { margin-right: auto; }
+.admin-main { width: 100%; padding-block: 36px 64px; }
+.back-link { color: var(--accent-dark); font-weight: 600; }
+.admin-panel {
+  background: var(--white);
+  border: 1px solid #e1e7e2;
+  border-radius: var(--radius-m);
+  padding: clamp(16px, 3vw, 28px);
+}
+.admin-login { max-width: 420px; margin: min(8vh, 68px) auto; box-shadow: var(--shadow); }
+.admin-login form { display: grid; gap: 14px; margin-top: 20px; }
+.admin-login p, .muted { color: var(--text-muted); }
+.admin-title { font-size: clamp(25px, 4vw, 40px); line-height: 1.15; }
+.admin-login h1 { margin-bottom: 8px; }
+.admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 20px; }
+.admin-nav [aria-current="page"], .admin-nav [aria-pressed="true"] {
+  background: var(--bg-active);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-message { color: var(--accent-dark); margin-block: 8px; }
+.admin-message.is-error { color: #a63c2b; }
+.admin-message:empty { display: none; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.admin-field { display: grid; gap: 5px; align-content: start; font-size: 14px; font-weight: 600; }
+.admin-field input, .admin-field select, .admin-field textarea, .admin-search {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: 9px 11px;
+  min-height: 42px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.admin-field textarea { resize: vertical; }
+.admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus, .admin-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.admin-search { margin-block: 16px 8px; max-width: 360px; }
+.products { margin: 0; padding: 0; list-style: none; container: admin-products / inline-size; }
+.product-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) max-content minmax(100px, 140px) max-content;
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid #e1e7e2;
+}
+.product-row:last-child { border-bottom: 0; }
+.product-row strong, .order-card p { overflow-wrap: anywhere; }
+.product-row small { display: block; color: var(--text-muted); }
+.admin-editor { display: grid; gap: 16px; }
+.admin-editor .admin-panel { display: grid; gap: 12px; }
+.admin-editor h2 { font-size: 20px; }
+.admin-editor [data-rows] { display: grid; gap: 10px; }
+.admin-editor [data-rows] + button { justify-self: start; }
+.admin-row {
+  border: 1px solid #e1e7e2;
+  background: var(--bg);
+  border-radius: var(--radius-s);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 122px), 1fr));
+  align-items: end;
+  gap: 8px;
+  padding: 12px;
+}
+.admin-row button { justify-self: start; }
+.order-list { display: grid; gap: 12px; margin-block: 12px; }
+.order-card summary { cursor: pointer; list-style-position: outside; margin-left: 18px; }
+.order-card summary strong { margin-right: 10px; }
+.order-card summary span { display: inline-block; margin-right: 10px; }
+.order-detail { display: grid; gap: 12px; padding-top: 16px; }
+.order-detail ul { margin: 0; padding-left: 20px; }
+.order-status {
+  border-radius: var(--radius-pill); color: var(--accent-dark); background: var(--bg-active);
+  font-size: 13px; font-weight: 600; padding: 4px 9px;
+}
+.danger { color: #a63c2b; }
+.admin-main button:disabled { opacity: .6; cursor: default; }
+@container admin-products (max-width: 620px) {
+  .product-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .product-row > div { grid-column: 1 / -1; }
+  .product-row > a { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+  .admin-main { padding-top: 24px; }
+  .admin-header { gap: 8px; flex-wrap: wrap; padding-block: 10px; }
+  .admin-header .logo { font-size: 20px; }
+  .admin-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

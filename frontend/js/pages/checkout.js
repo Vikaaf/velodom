@@ -31,9 +31,10 @@ function field({ name, label, required, type = 'text', placeholder = '', hint = 
     <div class="field" data-field="${name}">
       <label class="field__label" for="f-${name}">${label}${required ? ' *' : ''}</label>
       <input class="field__input" id="f-${name}" name="${name}" type="${type}"
-             placeholder="${placeholder}" autocomplete="${autocomplete}">
+             placeholder="${placeholder}" autocomplete="${autocomplete}"
+             ${type === 'email' ? 'aria-describedby="f-email-error"' : ''}>
       ${hint ? `<span class="field__hint">${hint}</span>` : ''}
-      <span class="field__error"></span>
+      <span class="field__error" ${type === 'email' ? 'id="f-email-error" aria-live="polite"' : ''}></span>
     </div>
   `;
 }
@@ -317,6 +318,7 @@ export async function checkoutPage(app) {
     entrance: /[^0-9]/g,
     email: /\s/g,
   };
+  const emailOk = text => /^[^\s@]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(text);
   const MAXLEN = { house: 7, building: 4, apartment: 4, entrance: 2 };
 
   const formatPhone = (raw, previousDigits, isDelete) => {
@@ -353,6 +355,18 @@ export async function checkoutPage(app) {
 
   // ошибка поля пропадает, как только человек начинает его исправлять
   form.addEventListener('input', event => {
+    if (event.target.name === 'email') {
+      const input = event.target;
+      const invalid = input.value !== '' && !emailOk(input.value);
+      if (invalid) showError('email', 'Укажите корректный email');
+      else {
+        const wrapper = input.closest('.field');
+        wrapper.classList.remove('is-error');
+        wrapper.querySelector('.field__error').textContent = '';
+        input.removeAttribute('aria-invalid');
+      }
+      return;
+    }
     event.target.closest('.field')?.classList.remove('is-error');
     if (event.target.name === 'agree') root.querySelector('[data-agree-error]').textContent = '';
   });
@@ -377,6 +391,7 @@ export async function checkoutPage(app) {
   const showError = (name, text) => {
     const wrapper = form.querySelector(`[data-field="${name}"]`);
     wrapper.classList.add('is-error');
+    if (name === 'email') form.elements.email.setAttribute('aria-invalid', 'true');
     wrapper.querySelector('.field__error').textContent = text;
   };
 
@@ -392,7 +407,7 @@ export async function checkoutPage(app) {
 
     if (!NAME.test(value('name'))) add('name', 'Только буквы, минимум 2');
     if (!phoneOk(value('phone'))) add('phone', 'Укажите телефон полностью');
-    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value('email'))) add('email', 'Укажите корректный email');
+    if (!emailOk(value('email'))) add('email', 'Укажите корректный email');
     if (form.elements.deliveryMethod.value === 'courier') {
       if (!/^(?=.*[А-Яа-яЁё]{2})[А-Яа-яЁё .\-]+$/.test(value('city'))) add('city', 'Укажите город буквами');
       if (!PLACE.test(value('street'))) add('street', 'Укажите улицу, например «Лесная»');

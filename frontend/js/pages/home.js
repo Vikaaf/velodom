@@ -16,7 +16,10 @@ export async function homePage(app) {
               <span class="hero__hint">Бесплатно · без регистрации</span>
             </div>
           </div>
-          <img class="hero__photo" src="images/hero.jpg" alt="Велосипедистка на лесной дороге">
+          <picture class="hero__picture">
+            <source media="(max-width: 600px)" srcset="images/hero-mobile.png">
+            <img class="hero__photo" src="images/hero.jpg" alt="Велосипедистка на лесной дороге">
+          </picture>
         </div>
       </div>
     </section>

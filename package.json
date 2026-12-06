@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
-    "seed": "node backend/db/seed.js"
+    "seed": "node backend/db/seed.js",
+    "fill:size-prices": "node backend/db/fill-size-prices.js"
   },
   "repository": {
     "type": "git",

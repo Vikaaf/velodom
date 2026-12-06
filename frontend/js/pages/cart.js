@@ -184,6 +184,11 @@ export async function cartPage(app) {
     if (target.closest('[data-qty]')) {
       const line = lineOf(target);
       line.item.qty = changeQty(line.item, Number(target.closest('[data-qty]').dataset.qty));
+      if (line.item.qty === 0) {
+        unselected.delete(keyOf(line.item));
+        setUnselected(unselected);
+        lines = lines.filter(entry => entry !== line);
+      }
       render();
     } else if (target.closest('[data-remove]')) {
       const line = lineOf(target);

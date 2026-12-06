@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db/db.js';
+import { variantPrices } from '../../frontend/js/utils.js';
 
 const router = Router();
 export const promoRouter = Router();
@@ -25,7 +26,7 @@ promoRouter.get('/:code', (req, res) => {
 
 // заготовки запросов: «?» — места для значений
 const getBike = db.prepare('SELECT id, name, price, old_price FROM bikes WHERE id = ?');
-const getSize = db.prepare('SELECT in_stock FROM bike_sizes WHERE bike_id = ? AND frame_size = ?');
+const getSize = db.prepare('SELECT in_stock, price, old_price FROM bike_sizes WHERE bike_id = ? AND frame_size = ?');
 const getColor = db.prepare('SELECT 1 AS found FROM bike_colors WHERE bike_id = ? AND name = ?');
 const insertOrder = db.prepare(`
   INSERT INTO orders (customer_name, phone, email, newsletter, delivery_method, address,
@@ -109,7 +110,7 @@ router.post('/', (req, res) => {
     const color = text(item.color) || null;
     if (color && !getColor.get(bike.id, color)) return fail(`Такого цвета у «${bike.name}» нет`);
 
-    lines.push({ bike, size, color, qty });
+    lines.push({ bike: { ...bike, ...variantPrices(bike, sizeRow) }, size, color, qty });
   }
 
   // 5. Считаем суммы

@@ -4,6 +4,7 @@
 // на странице корзины им подставляются первый размер в наличии и первый цвет.
 
 import { getBike } from './api.js';
+import { variantPrices } from './utils.js';
 
 const KEY = 'velodom-cart';
 const SAVED_KEY = 'velodom-cart-saved'; // когда корзину меняли в последний раз
@@ -63,7 +64,11 @@ export function changeQty(item, delta) {
   const cart = getCart();
   const entry = cart.find(e => same(e, item));
   if (!entry) return item.qty;
-  entry.qty = Math.min(Math.max(entry.qty + delta, 1), MAX_QTY);
+  entry.qty = Math.min(Math.max(entry.qty + delta, 0), MAX_QTY);
+  if (entry.qty === 0) {
+    saveCart(cart.filter(line => line !== entry));
+    return 0;
+  }
   saveCart(cart);
   return entry.qty;
 }
@@ -144,7 +149,11 @@ export async function loadLines() {
   if (JSON.stringify(items) !== JSON.stringify(cart)) {
     setCart(items);
   }
-  return getCart().map(item => ({ item, bike: bikes.get(item.id) }));
+  return getCart().map(item => {
+    const bike = bikes.get(item.id);
+    const size = bike.sizes.find(row => row.frame_size === item.size);
+    return { item, bike: { ...bike, ...variantPrices(bike, size) } };
+  });
 }
 
 // Суммы заказа. Те же правила считает сервер, потому что ценам из браузера он не верит.

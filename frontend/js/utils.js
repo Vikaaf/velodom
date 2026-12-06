@@ -1,4 +1,15 @@
 // 56490 → «56 490 ₽»
+export function variantPrices(bike, size) {
+  const surcharge = size?.price ?? 0;
+  const previousSurcharge = size?.old_price;
+  return {
+    price: bike.price + surcharge,
+    old_price: bike.old_price != null || previousSurcharge != null
+      ? (bike.old_price ?? bike.price) + (previousSurcharge ?? surcharge)
+      : null,
+  };
+}
+
 export function formatPrice(value) {
   return value.toLocaleString('ru-RU') + ' ₽';
 }

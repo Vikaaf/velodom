@@ -8,7 +8,7 @@ const insertBike = db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const insertSize = db.prepare(
-  'INSERT INTO bike_sizes (bike_id, frame_size, min_height, max_height, in_stock) VALUES (?, ?, ?, ?, ?)'
+  'INSERT INTO bike_sizes (bike_id, frame_size, min_height, max_height, in_stock, price, old_price) VALUES (?, ?, ?, ?, ?, ?, ?)'
 );
 const insertColor = db.prepare(
   'INSERT INTO bike_colors (bike_id, name, color_group, hex) VALUES (?, ?, ?, ?)'
@@ -35,7 +35,7 @@ try {
     const bikeId = result.lastInsertRowid; // id, который база выдала новому велосипеду
 
     for (const size of bike.sizes) {
-      insertSize.run(bikeId, size.frame_size, size.min_height, size.max_height, size.in_stock);
+      insertSize.run(bikeId, size.frame_size, size.min_height, size.max_height, size.in_stock, size.price ?? null, size.old_price ?? null);
     }
     for (const color of bike.colors) {
       insertColor.run(bikeId, color.name, color.color_group, color.hex);

@@ -8,15 +8,14 @@ export const TYPE_NAMES = {
   hybrid: 'Гибрид',
 };
 
-// Бейдж на фото: «Хит» или «Новинка», а если их нет и есть старая цена — размер скидки
 function badgeHtml(bike) {
-  if (bike.badge === 'hit') return '<span class="bike-card__badge">Хит</span>';
-  if (bike.badge === 'new') return '<span class="bike-card__badge">Новинка</span>';
-  if (bike.old_price > bike.price) {
-    const percent = Math.round((1 - bike.price / bike.old_price) * 100);
-    return `<span class="bike-card__badge bike-card__badge--sale">−${percent}%</span>`;
-  }
-  return '';
+  const label = { hit: 'Хит', new: 'Новинка' }[bike.badge];
+  const percent = bike.old_price > bike.price ? Math.round((1 - bike.price / bike.old_price) * 100) : 0;
+  if (!label && !percent) return '';
+  return `<div class="bike-card__badges">
+    ${label ? `<span class="bike-card__badge">${label}</span>` : ''}
+    ${percent ? `<span class="bike-card__badge bike-card__badge--sale">−${percent}%</span>` : ''}
+  </div>`;
 }
 
 // Карточка велосипеда из макета: фото, бренд и рейтинг, название, характеристики, цена, кнопка

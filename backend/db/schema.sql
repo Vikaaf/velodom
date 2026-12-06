@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS bike_sizes (
   frame_size TEXT NOT NULL,
   min_height INTEGER,
   max_height INTEGER,
+  price      INTEGER CHECK (price >= 0),
+  old_price  INTEGER CHECK (old_price >= 0),
   in_stock   INTEGER NOT NULL DEFAULT 1
 );
 

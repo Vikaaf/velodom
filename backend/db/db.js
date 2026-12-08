@@ -12,6 +12,9 @@ db.exec('PRAGMA foreign_keys = ON;');
 db.exec(readFileSync(schemaPath, 'utf8'));
 db.exec('BEGIN IMMEDIATE');
 try {
+  if (!db.prepare('PRAGMA table_info(bikes)').all().some(column => column.name === 'archived')) {
+    db.exec('ALTER TABLE bikes ADD COLUMN archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))');
+  }
   const sizeColumns = db.prepare('PRAGMA table_info(bike_sizes)').all();
   if (!sizeColumns.some(column => column.name === 'price')) {
     db.exec('ALTER TABLE bike_sizes ADD COLUMN price INTEGER CHECK (price >= 0)');

@@ -181,17 +181,15 @@ function summaryHtml(lines, promo, message) {
 
 function successHtml(orderId) {
   return `
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal__card">
+    <dialog class="modal" aria-labelledby="modal-title" aria-describedby="modal-description">
         <div class="modal__icon">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
         </div>
         <h2 class="modal__title" id="modal-title">Заказ оформлен</h2>
-        <p class="modal__text">Ваш номер заказа: ${orderId}. Когда он будет готов, вам поступит СМС.</p>
+        <p class="modal__text" id="modal-description">Ваш номер заказа: ${orderId}. Когда он будет готов, вам поступит СМС.</p>
         <a class="btn btn--primary" href="#/catalog">Вернуться к покупкам</a>
-      </div>
-    </div>
+    </dialog>
   `;
 }
 
@@ -253,7 +251,7 @@ export async function checkoutPage(app) {
               <div id="checkout-summary"></div>
               <label class="check summary__agree">
                 <input type="checkbox" name="agree">
-                <span>Я согласен с политикой конфиденциальности и условиями продажи</span>
+                <span>Я ознакомился с <a class="checkout-legal" href="/docs/privacy-policy.pdf" target="_blank" rel="noopener">политикой конфиденциальности</a> и принимаю <a class="checkout-legal" href="/docs/privacy-policy.pdf#page=2" target="_blank" rel="noopener">условия возврата</a></span>
               </label>
               <p class="field__error summary__agree-error" data-agree-error></p>
               <button class="btn btn--primary summary__btn" type="submit">Оформить заказ</button>
@@ -470,7 +468,9 @@ export async function checkoutPage(app) {
       removeItems(lines.map(({ item }) => item)); // из корзины уходят только заказанные товары
       setPromoCode(null);
       root.insertAdjacentHTML('beforeend', successHtml(order.id));
-      root.querySelector('.modal a').focus();
+      const dialog = root.querySelector('.modal');
+      dialog.addEventListener('cancel', event => event.preventDefault());
+      dialog.showModal();
     } catch (error) {
       errorBox.textContent = error.message;
       button.disabled = false;

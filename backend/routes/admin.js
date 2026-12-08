@@ -77,7 +77,7 @@ router.post('/logout', (req, res) => {
 router.get('/products', (req, res) => res.json(db.prepare(`
   SELECT id, sku, name, brand, price,
     (SELECT COUNT(*) FROM bike_sizes WHERE bike_id = bikes.id AND in_stock = 1) AS available_sizes
-  FROM bikes ORDER BY id DESC
+  FROM bikes WHERE archived = 0 ORDER BY id DESC
 `).all()));
 
 class ValidationError extends Error {}
@@ -182,7 +182,7 @@ const related = [
 function saveProduct(req, res, next) {
   try {
     const id = req.params.id === undefined ? null : Number(req.params.id);
-    if (id !== null && (!Number.isSafeInteger(id) || !db.prepare('SELECT 1 FROM bikes WHERE id = ?').get(id))) {
+    if (id !== null && (!Number.isSafeInteger(id) || !db.prepare('SELECT 1 FROM bikes WHERE id = ? AND archived = 0').get(id))) {
       return notFound(res);
     }
     const data = productData(req.body ?? {});
@@ -218,6 +218,14 @@ function saveProduct(req, res, next) {
 
 router.post('/products', saveProduct);
 router.put('/products/:id', saveProduct);
+
+router.delete('/products/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) return notFound(res);
+  const result = db.prepare('UPDATE bikes SET archived = 1 WHERE id = ? AND archived = 0').run(id);
+  if (!result.changes) return notFound(res);
+  res.json({ ok: true });
+});
 
 router.get('/orders', (req, res) => {
   const status = req.query.status === 'completed' ? 'completed' : 'new';

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS bikes (
   rating        REAL DEFAULT 0,
   badge         TEXT,
   popularity    INTEGER DEFAULT 0,
+  archived      INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
   created_at    TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

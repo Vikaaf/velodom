@@ -25,7 +25,7 @@ promoRouter.get('/:code', (req, res) => {
 });
 
 // заготовки запросов: «?» — места для значений
-const getBike = db.prepare('SELECT id, name, price, old_price FROM bikes WHERE id = ?');
+const getBike = db.prepare('SELECT id, name, price, old_price FROM bikes WHERE id = ? AND archived = 0');
 const getSize = db.prepare('SELECT in_stock, price, old_price FROM bike_sizes WHERE bike_id = ? AND frame_size = ?');
 const getColor = db.prepare('SELECT 1 AS found FROM bike_colors WHERE bike_id = ? AND name = ?');
 const insertOrder = db.prepare(`

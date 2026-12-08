@@ -45,7 +45,7 @@ router.post('/', (req, res) => {
              ORDER BY sort_order LIMIT 1) AS image
     FROM bikes
     JOIN bike_sizes ON bike_sizes.bike_id = bikes.id
-    WHERE bikes.age_group IN (${agePlaceholders})
+    WHERE bikes.archived = 0 AND bikes.age_group IN (${agePlaceholders})
       AND bike_sizes.min_height <= ? AND bike_sizes.max_height >= ?
       AND (? = 'any' OR bikes.gender IN ('unisex', ?))
     GROUP BY bikes.id

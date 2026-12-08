@@ -70,7 +70,7 @@ function productsHtml(products) {
     <li class="product-row">
       <div><strong>${esc(product.name)}</strong><small>${esc(product.brand)} · ${esc(product.sku)}</small></div>
       <b>${formatPrice(product.price)}</b>
-      <small>Размеров в наличии: ${product.available_sizes}</small>
+      <small class="product-stock">Размеров в наличии: ${product.available_sizes}</small>
       <a class="btn btn--outline btn--small" href="#products/${product.id}">Редактировать</a>
     </li>`).join('') : '<li class="muted">Товары не найдены.</li>';
 }
@@ -158,6 +158,7 @@ function editorHtml(product) {
     <div class="admin-actions">
       <button class="btn btn--primary" type="submit">Сохранить товар</button>
       ${product.id ? `<a class="back-link" href="/#/bike/${product.id}">Открыть на сайте ↗</a>` : ''}
+      ${product.id ? '<button class="btn btn--outline btn--small danger" type="button" data-delete-product>Удалить товар</button>' : ''}
     </div>
     ${message}
   </form>`;
@@ -313,6 +314,15 @@ root.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.hasAttribute('data-refresh')) draw();
+  if (button.hasAttribute('data-delete-product')) {
+    if (!window.confirm('Удалить товар из каталога? Он сохранится в истории заказов.')) return;
+    const form = button.closest('[data-product]');
+    action(button, form.querySelector('[data-message]'), async () => {
+      await request('/products/' + form.dataset.product, 'DELETE');
+      history.replaceState(null, '', '#products');
+      await draw('Товар удалён из каталога');
+    });
+  }
   if (button.dataset.addRow) {
     const group = button.dataset.addRow;
     const rows = root.querySelector(`[data-rows="${group}"]`);

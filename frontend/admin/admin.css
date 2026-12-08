@@ -48,7 +48,7 @@
 .products { margin: 0; padding: 0; list-style: none; container: admin-products / inline-size; }
 .product-row {
   display: grid;
-  grid-template-columns: minmax(190px, 1fr) max-content minmax(100px, 140px) max-content;
+  grid-template-columns: minmax(170px, 1fr) repeat(3, max-content);
   align-items: center;
   gap: 10px 16px;
   padding-block: 12px;
@@ -57,6 +57,7 @@
 .product-row:last-child { border-bottom: 0; }
 .product-row strong, .order-card p { overflow-wrap: anywhere; }
 .product-row small { display: block; color: var(--text-muted); }
+.product-stock { white-space: nowrap; }
 .admin-editor { display: grid; gap: 16px; }
 .admin-editor .admin-panel { display: grid; gap: 12px; }
 .admin-editor h2 { font-size: 20px; }
@@ -86,9 +87,12 @@
 .danger { color: #a63c2b; }
 .admin-main button:disabled { opacity: .6; cursor: default; }
 @container admin-products (max-width: 620px) {
-  .product-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .product-row { grid-template-columns: minmax(0, 1fr) max-content; }
   .product-row > div { grid-column: 1 / -1; }
   .product-row > a { grid-column: 1 / -1; justify-self: start; }
+}
+@container admin-products (max-width: 290px) {
+  .product-stock { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
   :root { --gutter: 16px; }

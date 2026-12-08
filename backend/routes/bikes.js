@@ -20,7 +20,7 @@ function toList(value) {
 // GET /api/bikes?type=mountain&maxPrice=50000&sort=price_asc — каталог с фильтрами
 router.get('/', (req, res) => {
   const q = req.query;
-  const conditions = []; // кусочки WHERE
+  const conditions = ['archived = 0'];
   const params = [];     // значения для «?» в том же порядке
 
   const types = toList(q.type);
@@ -109,11 +109,11 @@ const FRAME_ORDER = ['11″', '12″', '13″', '14″', 'XS', 'S', 'M', 'L', 'X
 // GET /api/bikes/filters — варианты для панели фильтров каталога.
 // Этот маршрут должен стоять ВЫШЕ, чем /:id, иначе Express решит, что 'filters' — это id.
 router.get('/filters', (req, res) => {
-  const brands = db.prepare('SELECT DISTINCT brand FROM bikes ORDER BY brand').all().map(row => row.brand);
-  const frames = db.prepare('SELECT DISTINCT frame_size FROM bike_sizes').all()
+  const brands = db.prepare('SELECT DISTINCT brand FROM bikes WHERE archived = 0 ORDER BY brand').all().map(row => row.brand);
+  const frames = db.prepare('SELECT DISTINCT frame_size FROM bike_sizes JOIN bikes ON bikes.id = bike_id WHERE archived = 0').all()
     .map(row => row.frame_size)
     .sort((a, b) => FRAME_ORDER.indexOf(a) - FRAME_ORDER.indexOf(b));
-  const { minPrice, maxPrice } = db.prepare('SELECT MIN(price) AS minPrice, MAX(price) AS maxPrice FROM bikes').get();
+  const { minPrice, maxPrice } = db.prepare('SELECT MIN(price) AS minPrice, MAX(price) AS maxPrice FROM bikes WHERE archived = 0').get();
 
   res.json({ brands, frames, minPrice, maxPrice });
 });
@@ -121,7 +121,7 @@ router.get('/filters', (req, res) => {
 // GET /api/bikes/5 — один велосипед со всеми подробностями
 router.get('/:id', (req, res) => {
   const id = Number(req.params.id);
-  const bike = db.prepare('SELECT * FROM bikes WHERE id = ?').get(id);
+  const bike = db.prepare('SELECT * FROM bikes WHERE id = ? AND archived = 0').get(id);
 
   if (!bike) {
     return res.status(404).json({ error: 'Велосипед не найден' });
